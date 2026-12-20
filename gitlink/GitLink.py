@@ -3,6 +3,7 @@ import re
 import webbrowser
 import sublime
 import subprocess
+from functools import lru_cache
 from sublime_plugin import TextCommand
 from .RepositoryParser import RepositoryParser
 from .RevisionType import RevType
@@ -37,13 +38,17 @@ class GitlinkCommand(TextCommand):
         match = re.search(r'^hostname (.*)', ssh_output, re.MULTILINE)
         return match.group(1) if match else hostname
 
-    def is_enabled(self):
+    @lru_cache()
+    def is_git_tracked_location(self, file_name):
         try:
-            self.cwd, _ = os.path.split(self.view.file_name())
+            self.cwd, _ = os.path.split(file_name)
             self.getoutput(['git', 'rev-parse', 'HEAD'])
             return True
         except:
             return False
+
+    def is_enabled(self):
+        return self.is_git_tracked_location(self.view.file_name())
 
     def run(self, edit, **args):
         # Current file path & filename
