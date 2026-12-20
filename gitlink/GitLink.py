@@ -64,7 +64,7 @@ class GitlinkCommand(TextCommand):
         # Find the remote of the current branch
         branch_name = self.getoutput(['git', 'symbolic-ref', '--short', 'HEAD'])
         remote_name = self.getoutput(
-            ['git', 'config', '--get branch.{}.remote'.format(branch_name)],
+            ['git', 'config', '--get', 'branch.{}.remote'.format(branch_name)],
             fallback='origin')
         remote = self.getoutput(['git', 'remote', 'get-url', remote_name])
         repo = RepositoryParser(remote, rev_type)
